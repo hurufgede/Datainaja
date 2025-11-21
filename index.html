@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Datainaja - MafiaAI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+    }
+
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0f172a',
+            accent: '#3b82f6',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="text-slate-800 antialiased pb-10">
+
+  <nav class="sticky top-0 z-50 glass-panel border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <span class="text-xl font-bold tracking-tight text-slate-900">Datainaja</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+      <div
+        class="col-span-2 lg:col-span-1 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl p-5 shadow-lg shadow-blue-500/20 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 -mt-2 -mr-2 w-20 h-20 bg-white opacity-10 rounded-full blur-xl"></div>
+        <p class="text-blue-100 text-xs font-medium mb-1">Saldo Saat Ini</p>
+        <p id="balance" class="text-3xl sm:text-2xl lg:text-3xl font-bold tracking-tight">Rp 0</p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-center">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs">↓</div>
+          <p class="text-slate-500 text-xs font-semibold">Pemasukkan</p>
+        </div>
+        <p id="totalIncome" class="text-lg font-bold text-slate-800">Rp 0</p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-center">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="w-6 h-6 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-xs">↑</div>
+          <p class="text-slate-500 text-xs font-semibold">Pengeluaran</p>
+        </div>
+        <p id="totalExpense" class="text-lg font-bold text-slate-800">Rp 0</p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-center">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xs">★
+          </div>
+          <p class="text-slate-500 text-xs font-semibold">Tabungan</p>
+        </div>
+        <p id="totalSavings" class="text-lg font-bold text-slate-800">Rp 0</p>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+      <div class="lg:col-span-4 space-y-6 order-2 lg:order-1">
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
+            <button id="tabExpense"
+              class="flex-1 py-2 text-sm font-bold rounded-lg shadow-sm bg-white text-slate-800 transition-all">Pengeluaran</button>
+            <button id="tabIncome"
+              class="flex-1 py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all">Pemasukkan</button>
+          </div>
+
+          <form id="transactionForm" class="space-y-4">
+            <div>
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Nominal</label>
+              <div class="relative mt-1">
+                <span class="absolute left-4 top-3.5 text-slate-400 font-semibold">Rp</span>
+                <input type="number" id="amount" placeholder="0" required min="1"
+                  class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-lg text-slate-800 placeholder-slate-300" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Detail</label>
+              <input type="text" id="name" placeholder="Beli apa?" required
+                class="w-full mt-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Kategori</label>
+                <select id="category"
+                  class="w-full mt-1 px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium appearance-none"></select>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-wider ml-1">Tanggal</label>
+                <input type="date" id="date"
+                  class="w-full mt-1 px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium" />
+              </div>
+            </div>
+
+            <button type="submit" id="submitBtn"
+              class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-slate-500/20 transition-all active:scale-95 text-sm mt-2">
+              Simpan Transaksi
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-slate-800">Target Tabungan</h3>
+            <span id="savingsProgress"
+              class="text-xs font-bold px-2 py-1 bg-blue-100 text-blue-700 rounded-md">0%</span>
+          </div>
+
+          <div class="relative h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="savingsBar"
+              class="absolute top-0 left-0 h-full bg-blue-500 rounded-full transition-all duration-1000"
+              style="width: 0%"></div>
+          </div>
+
+          <div class="flex justify-between mt-3 text-xs text-slate-500 font-medium">
+            <span id="savedAmount">Rp 0</span>
+            <div class="text-right">
+              Target: <input type="number" id="savingsGoal" placeholder="Set Target"
+                class="w-20 text-right bg-transparent border-b border-slate-300 focus:outline-none focus:border-blue-500 text-slate-800">
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col items-center justify-center">
+          <h3 class="font-bold text-slate-800 mb-4 text-sm w-full text-left">Analisis Pengeluaran</h3>
+          <div class="relative w-48 h-48">
+            <canvas id="pieChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 order-1 lg:order-2">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col h-full min-h-[500px]">
+          <div
+            class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <h2 class="text-lg font-bold text-slate-800">Riwayat Transaksi</h2>
+            <div class="relative">
+              <select id="filterType"
+                class="pl-4 pr-10 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer hover:bg-slate-100 transition">
+                <option value="all">Semua</option>
+                <option value="expense">Pengeluaran</option>
+                <option value="income">Pemasukkan</option>
+              </select>
+              <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div id="transactionList" class="flex-1 p-2 sm:p-4 space-y-3 overflow-y-auto max-h-[600px]">
+          </div>
+
+          <div id="emptyState" class="flex-1 flex flex-col items-center justify-center py-12 text-center">
+            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
+              <svg class="w-8 h-8 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6">
+                </path>
+              </svg>
+            </div>
+            <p class="text-slate-900 font-semibold">Belum ada data</p>
+            <p class="text-slate-500 text-sm mt-1 max-w-xs">Transaksi yang kamu tambahkan akan muncul di sini.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // State Management
+    let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+    let incomes = JSON.parse(localStorage.getItem('incomes')) || [];
+    let savingsGoal = parseInt(localStorage.getItem('savingsGoal')) || 0;
+    let mode = 'expense';
+
+    // Constants
+    const categories = {
+      expense: ['Makan', 'Transport', 'Belanja', 'Tagihan', 'Hiburan', 'Kesehatan', 'Lainnya'],
+      income: ['Gaji', 'Freelance', 'Bisnis', 'Bonus', 'Investasi', 'Lainnya']
+    };
+
+    const chartColors = ['#ef4444', '#f97316', '#f59e0b', '#84cc16', '#06b6d4', '#6366f1', '#8b5cf6'];
+
+    // Elements
+    const el = {
+      tabExp: document.getElementById('tabExpense'),
+      tabInc: document.getElementById('tabIncome'),
+      btn: document.getElementById('submitBtn'),
+      cat: document.getElementById('category'),
+      form: document.getElementById('transactionForm'),
+      list: document.getElementById('transactionList'),
+      filter: document.getElementById('filterType'),
+      goalIn: document.getElementById('savingsGoal'),
+      pieChart: document.getElementById('pieChart')
+    };
+
+    // Formatting
+    const rupiah = n => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
+    const formatDate = d => new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: '2-digit' });
+
+    // Core Functions
+    function setMode(m) {
+      mode = m;
+      const isExp = m === 'expense';
+
+      // UI Toggles
+      el.tabExp.className = isExp ? "flex-1 py-2 text-sm font-bold rounded-lg shadow-sm bg-white text-slate-900 transition-all" : "flex-1 py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all";
+      el.tabInc.className = !isExp ? "flex-1 py-2 text-sm font-bold rounded-lg shadow-sm bg-white text-slate-900 transition-all" : "flex-1 py-2 text-sm font-bold rounded-lg text-slate-500 hover:text-slate-700 transition-all";
+
+      el.btn.textContent = isExp ? 'Simpan Pengeluaran' : 'Simpan Pemasukkan';
+      el.btn.className = `w-full font-bold py-3.5 rounded-xl shadow-lg transition-all active:scale-95 text-sm mt-2 text-white ${isExp ? 'bg-slate-900 hover:bg-slate-800 shadow-slate-500/20' : 'bg-green-600 hover:bg-green-700 shadow-green-500/20'}`;
+
+      renderCategories();
+    }
+
+    function renderCategories() {
+      el.cat.innerHTML = categories[mode].map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function updateSummary() {
+      const totalInc = incomes.reduce((acc, curr) => acc + curr.amount, 0);
+      const totalExp = expenses.reduce((acc, curr) => acc + curr.amount, 0);
+      const balance = totalInc - totalExp;
+
+      document.getElementById('totalIncome').textContent = rupiah(totalInc);
+      document.getElementById('totalExpense').textContent = rupiah(totalExp);
+      document.getElementById('totalSavings').textContent = rupiah(balance > 0 ? balance : 0); // Asumsi tabungan = sisa saldo
+      document.getElementById('balance').textContent = rupiah(balance);
+
+      // Savings Bar
+      if (savingsGoal > 0) {
+        const percent = Math.min((balance / savingsGoal) * 100, 100);
+        const displayPercent = Math.max(0, Math.round(percent));
+
+        document.getElementById('savingsBar').style.width = `${Math.max(0, percent)}%`;
+        document.getElementById('savingsProgress').textContent = `${displayPercent}%`;
+
+        // Color logic for bar
+        const barEl = document.getElementById('savingsBar');
+        if (displayPercent < 30) barEl.className = "absolute top-0 left-0 h-full bg-red-500 rounded-full transition-all duration-1000";
+        else if (displayPercent < 70) barEl.className = "absolute top-0 left-0 h-full bg-yellow-500 rounded-full transition-all duration-1000";
+        else barEl.className = "absolute top-0 left-0 h-full bg-green-500 rounded-full transition-all duration-1000";
+      }
+
+      document.getElementById('savedAmount').textContent = rupiah(balance > 0 ? balance : 0);
+      updateChart(totalExp);
+    }
+
+    function renderList() {
+      let data = [];
+      const filter = el.filter.value;
+
+      if (filter === 'all' || filter === 'expense') {
+        data.push(...expenses.map(i => ({ ...i, type: 'expense' })));
+      }
+      if (filter === 'all' || filter === 'income') {
+        data.push(...incomes.map(i => ({ ...i, type: 'income' })));
+      }
+
+      // Sort by date newest
+      data.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const listHTML = data.map((item) => {
+        const isExp = item.type === 'expense';
+        // Find original index for deletion
+        const originalIdx = isExp
+          ? expenses.findIndex(e => e.date === item.date && e.amount === item.amount && e.name === item.name)
+          : incomes.findIndex(i => i.date === item.date && i.amount === item.amount && i.name === item.name);
+
+        return `
+        <div class="group bg-white hover:bg-slate-50 border border-slate-100 rounded-xl p-3 sm:p-4 transition flex justify-between items-center">
+            <div class="flex items-center gap-3 sm:gap-4 overflow-hidden">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex-shrink-0 flex items-center justify-center text-lg sm:text-xl font-bold ${isExp ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-500'}">
+                    ${isExp ? '↓' : '↑'}
+                </div>
+                <div class="min-w-0">
+                    <p class="font-bold text-slate-800 truncate text-sm sm:text-base">${item.name}</p>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                        <span class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600 font-medium">${item.category}</span>
+                        <span>• ${formatDate(item.date)}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col items-end ml-2">
+                <p class="font-bold text-sm sm:text-base ${isExp ? 'text-slate-800' : 'text-green-600'}">
+                    ${isExp ? '-' : '+'}${rupiah(item.amount).replace(',00', '')}
+                </p>
+                <button onclick="deleteItem('${item.type}', ${originalIdx})" class="text-xs text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition-opacity px-2 py-1">
+                    Hapus
+                </button>
+            </div>
+        </div>
+        `;
+      }).join('');
+
+      el.list.innerHTML = listHTML;
+      document.getElementById('emptyState').classList.toggle('hidden', data.length > 0);
+    }
+
+    function updateChart() {
+      const catTotals = {};
+      categories.expense.forEach(c => catTotals[c] = 0);
+
+      expenses.forEach(e => {
+        if (catTotals[e.category] !== undefined) catTotals[e.category] += e.amount;
+        else catTotals['Lainnya'] += e.amount; // Fallback
+      });
+
+      const dataValues = categories.expense.map(c => catTotals[c]);
+
+      // Check if chart exists
+      if (window.myPie) window.myPie.destroy();
+
+      // Only show chart if there is expense data
+      if (dataValues.reduce((a, b) => a + b, 0) === 0) {
+        // Bisa tampilkan empty state khusus chart jika mau, atau biarkan kosong
+        return;
+      }
+
+      const ctx = el.pieChart.getContext('2d');
+      window.myPie = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: categories.expense,
+          datasets: [{
+            data: dataValues,
+            backgroundColor: chartColors,
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '75%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1e293b',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: function (context) {
+                  return ' ' + context.label + ': ' + rupiah(context.raw);
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function saveData() {
+      localStorage.setItem('expenses', JSON.stringify(expenses));
+      localStorage.setItem('incomes', JSON.stringify(incomes));
+      localStorage.setItem('savingsGoal', savingsGoal);
+    }
+
+    // Handlers
+    el.form.onsubmit = (e) => {
+      e.preventDefault();
+      const amount = +document.getElementById('amount').value;
+      const name = document.getElementById('name').value;
+      const cat = el.cat.value;
+      const date = document.getElementById('date').value || new Date().toISOString().split('T')[0];
+
+      const tx = { name, amount, category: cat, date };
+
+      if (mode === 'expense') expenses.push(tx);
+      else incomes.push(tx);
+
+      saveData();
+      renderList();
+      updateSummary();
+      el.form.reset();
+      document.getElementById('date').value = new Date().toISOString().split('T')[0];
+    };
+
+    window.deleteItem = (type, idx) => {
+      if (!confirm('Hapus transaksi ini?')) return;
+      if (type === 'expense') expenses.splice(idx, 1);
+      else incomes.splice(idx, 1);
+      saveData();
+      renderList();
+      updateSummary();
+    };
+
+    el.tabExp.onclick = () => setMode('expense');
+    el.tabInc.onclick = () => setMode('income');
+
+    el.goalIn.value = savingsGoal || '';
+    el.goalIn.oninput = (e) => {
+      savingsGoal = +e.target.value;
+      saveData();
+      updateSummary();
+    };
+
+    el.filter.onchange = renderList;
+
+    // Init
+    document.getElementById('date').value = new Date().toISOString().split('T')[0];
+    setMode('expense');
+    renderList();
+    updateSummary();
+
+  </script>
+</body>
+
+</html>
